@@ -14,142 +14,101 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'WS5 - LayoutBuilder & Breakpoint',
+      title: 'WS5 - Expanded, Flexible, Wrap',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
         useMaterial3: true,
       ),
-      home: const BreakpointPage(),
+      home: const FlexibleWrapPage(),
     );
   }
 }
 
-class BreakpointPage extends StatelessWidget {
-  const BreakpointPage({super.key});
+class FlexibleWrapPage extends StatelessWidget {
+  const FlexibleWrapPage({super.key});
+
+  static const List<String> skills = [
+    'Dart',
+    'Flutter UI',
+    'LayoutBuilder',
+    'MediaQuery',
+    'Navigation',
+    'JSON Parsing',
+    'Git & GitHub',
+  ];
+
+  Widget buildBox(String title, String subtitle, Color color) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 4),
+          Text(subtitle),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tahap 3: LayoutBuilder & Breakpoint'),
+        title: const Text('Tahap 4: Expanded, Flexible, & Wrap'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            if (constraints.maxWidth < 600) {
-              return const CompactLayout();
-            } else if (constraints.maxWidth < 840) {
-              return const MediumLayout();
-            } else {
-              return const ExpandedLayout();
-            }
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class CompactLayout extends StatelessWidget {
-  const CompactLayout({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      color: Colors.orange.shade50,
-      child: const Padding(
-        padding: EdgeInsets.all(16),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.phone_android, size: 36, color: Colors.orange),
-            SizedBox(height: 8),
-            Text(
-              'Kategori: Compact (< 600 px)',
+            const Text(
+              '$studentId - $studentName',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
-            SizedBox(height: 6),
-            Text('$studentId - $studentName'),
-            SizedBox(height: 6),
-            Text('Susunan 1 kolom vertikal untuk layar ponsel.'),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class MediumLayout extends StatelessWidget {
-  const MediumLayout({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      color: Colors.blue.shade50,
-      child: const Padding(
-        padding: EdgeInsets.all(20),
-        child: Row(
-          children: [
-            Icon(Icons.tablet_android, size: 48, color: Colors.blue),
-            SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Kategori: Medium (600 - 839 px)',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  SizedBox(height: 6),
-                  Text('$studentId - $studentName'),
-                  SizedBox(height: 6),
-                  Text('Susunan 2 bagian horizontal untuk tablet kecil.'),
-                ],
-              ),
+            const SizedBox(height: 16),
+            const Text(
+              'Row dengan Expanded (flex 2 : 1):',
+              style: TextStyle(fontWeight: FontWeight.w600),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class ExpandedLayout extends StatelessWidget {
-  const ExpandedLayout({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      color: Colors.green.shade50,
-      child: const Padding(
-        padding: EdgeInsets.all(24),
-        child: Row(
-          children: [
-            Icon(Icons.desktop_windows, size: 56, color: Colors.green),
-            SizedBox(width: 20),
-            Expanded(
-              flex: 2,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Kategori: Expanded (>= 840 px)',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: buildBox(
+                    'Panel A (flex: 2)',
+                    'Mengambil 2/3 ruang',
+                    Colors.blue.shade100,
                   ),
-                  SizedBox(height: 6),
-                  Text('$studentId - $studentName'),
-                ],
-              ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 1,
+                  child: buildBox(
+                    'Panel B (flex: 1)',
+                    '1/3 ruang',
+                    Colors.green.shade100,
+                  ),
+                ),
+              ],
             ),
-            Expanded(
-              child: Text(
-                'Panel kanan tambahan khusus layar desktop/tablet lebar.',
-                textAlign: TextAlign.right,
-              ),
+            const SizedBox(height: 20),
+            const Text(
+              'Wrap untuk Skill Chips (otomatis pindah baris):',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: skills
+                  .map((e) => Chip(label: Text(e)))
+                  .toList(),
             ),
           ],
         ),
