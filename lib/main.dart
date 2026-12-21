@@ -14,180 +14,119 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'WS5 - Adaptive Navigation',
+      title: 'WS5 - User Interaction',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
         useMaterial3: true,
       ),
-      home: const MainShellPage(),
+      home: const InteractionPage(),
     );
   }
 }
 
-class MainShellPage extends StatefulWidget {
-  const MainShellPage({super.key});
+class InteractionPage extends StatefulWidget {
+  const InteractionPage({super.key});
 
   @override
-  State<MainShellPage> createState() => _MainShellPageState();
+  State<InteractionPage> createState() => _InteractionPageState();
 }
 
-class _MainShellPageState extends State<MainShellPage> {
-  int currentIndex = 0;
-
-  final List<Widget> pages = const [
-    HomeTabPage(),
-    CoursesTabPage(),
-    ProfileTabPage(),
-  ];
-
-  Widget buildNavigationBar() {
-    return NavigationBar(
-      selectedIndex: currentIndex,
-      onDestinationSelected: (index) {
-        setState(() => currentIndex = index);
-      },
-      destinations: const [
-        NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
-        NavigationDestination(icon: Icon(Icons.school), label: 'Courses'),
-        NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
-      ],
-    );
-  }
-
-  Widget buildNavigationRail() {
-    return NavigationRail(
-      selectedIndex: currentIndex,
-      onDestinationSelected: (index) {
-        setState(() => currentIndex = index);
-      },
-      labelType: NavigationRailLabelType.all,
-      destinations: const [
-        NavigationRailDestination(icon: Icon(Icons.home), label: Text('Home')),
-        NavigationRailDestination(
-          icon: Icon(Icons.school),
-          label: Text('Courses'),
-        ),
-        NavigationRailDestination(
-          icon: Icon(Icons.person),
-          label: Text('Profile'),
-        ),
-      ],
-    );
-  }
+class _InteractionPageState extends State<InteractionPage> {
+  bool isFavorite = false;
+  String statusText = 'Ketuk kartu atau tekan lama untuk melihat info.';
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth < 840) {
-          return Scaffold(
-            appBar: AppBar(title: const Text('Tahap 11: NavigationBar')),
-            body: pages[currentIndex],
-            bottomNavigationBar: buildNavigationBar(),
-          );
-        }
-
-        return Scaffold(
-          appBar: AppBar(title: const Text('Tahap 11: NavigationRail')),
-          body: Row(
-            children: [
-              buildNavigationRail(),
-              const VerticalDivider(width: 1),
-              Expanded(child: pages[currentIndex]),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-class HomeTabPage extends StatelessWidget {
-  const HomeTabPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: Padding(
-        padding: EdgeInsets.all(16),
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Tahap 12: Button, InkWell, & Gesture'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(Icons.home, size: 48, color: Colors.blue),
-            SizedBox(height: 12),
-            Text(
-              'Selamat Datang di Course Explorer',
+            const Text(
+              '$studentId - $studentName',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
-            SizedBox(height: 6),
-            Text('$studentId - $studentName'),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class CoursesTabPage extends StatelessWidget {
-  const CoursesTabPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: const [
-        Card(
-          child: ListTile(
-            title: Text('Responsive Layout'),
-            subtitle: Text('MOB04 • Active'),
-          ),
-        ),
-        Card(
-          child: ListTile(
-            title: Text('Navigation'),
-            subtitle: Text('MOB05 • Planned'),
-          ),
-        ),
-        Card(
-          child: ListTile(
-            title: Text('User Interaction'),
-            subtitle: Text('MOB06 • Planned'),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class ProfileTabPage extends StatelessWidget {
-  const ProfileTabPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: Padding(
-        padding: EdgeInsets.all(16),
-        child: Card(
-          child: Padding(
-            padding: EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CircleAvatar(
-                  radius: 36,
-                  backgroundImage: AssetImage('assets/images/profile.jpg'),
+            const SizedBox(height: 16),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () {
+                  setState(() {
+                    isFavorite = !isFavorite;
+                    statusText = isFavorite
+                        ? 'Course ditambahkan ke Favorite (tap).'
+                        : 'Course dihapus dari Favorite (tap).';
+                  });
+                },
+                onLongPress: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Info: MOB04 - Flutter Responsive Layout (3 SKS)',
+                      ),
+                    ),
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Flutter Responsive Layout',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            SizedBox(height: 4),
+                            Text('MOB04 • Tekan atau tahan kartu ini'),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () {
+                          setState(() {
+                            isFavorite = !isFavorite;
+                            statusText = isFavorite
+                                ? 'Favorite aktif via IconButton.'
+                                : 'Favorite nonaktif via IconButton.';
+                          });
+                        },
+                        icon: Icon(
+                          isFavorite ? Icons.favorite : Icons.favorite_border,
+                          color: isFavorite ? Colors.red : Colors.grey,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                SizedBox(height: 12),
-                Text(
-                  studentName,
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                Text('NIM: $studentId'),
-                SizedBox(height: 4),
-                Text('Program Studi: Ilmu Komputer'),
-              ],
+              ),
             ),
-          ),
+            const SizedBox(height: 16),
+            GestureDetector(
+              onDoubleTap: () {
+                setState(() {
+                  statusText = 'Double tap terdeteksi oleh GestureDetector!';
+                });
+              },
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.blue.shade50,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(statusText),
+              ),
+            ),
+          ],
         ),
       ),
     );
