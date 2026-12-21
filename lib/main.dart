@@ -23,27 +23,22 @@ class MyApp extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               const CircleAvatar(
-                radius: 46,
+                radius: 40,
                 backgroundImage: AssetImage('assets/images/profile.jpg'),
               ),
               const SizedBox(height: 12),
               Text(
                 studentName,
-                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
               Text(studentId),
-              const SizedBox(height: 8),
-              const Text(
-                'Tertarik membangun aplikasi mobile lintas platform dengan Flutter.',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 24),
               const Row(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  Icon(Icons.phone_android),
-                  SizedBox(width: 8),
-                  Text('Mobile Programming Student'),
+                  Column(children: [Text('8', style: TextStyle(fontWeight: FontWeight.bold)), Text('Widget')]),
+                  Column(children: [Text('4', style: TextStyle(fontWeight: FontWeight.bold)), Text('Layout')]),
+                  Column(children: [Text('1', style: TextStyle(fontWeight: FontWeight.bold)), Text('State')]),
                 ],
               ),
             ],
