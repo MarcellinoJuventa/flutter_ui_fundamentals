@@ -12,72 +12,46 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final List<Map<String, dynamic>> topics = [
+      {'title': 'Git & GitHub', 'subtitle': 'Version control', 'done': true},
+      {'title': 'Dart Fundamentals', 'subtitle': 'Language basics', 'done': true},
+      {'title': 'Flutter UI Fundamentals', 'subtitle': 'Widgets & layout', 'done': false},
+      {'title': '$studentId - $studentName', 'subtitle': 'Pemilik aplikasi', 'done': false},
+    ];
+
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
         appBar: AppBar(
           title: const Text('Flutter UI Fundamentals'),
         ),
-        body: const Padding(
-          padding: EdgeInsets.all(16),
-          child: GreetingCard(),
+        body: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(
+                '$studentId - $studentName',
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+            ),
+            Expanded(
+              child: ListView.builder(
+                itemCount: topics.length,
+                itemBuilder: (context, index) {
+                  final item = topics[index];
+                  return ListTile(
+                    leading: Icon(
+                      item['done'] == true ? Icons.check_circle : Icons.circle_outlined,
+                    ),
+                    title: Text(item['title'] as String),
+                    subtitle: Text(item['subtitle'] as String),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
-    );
-  }
-}
-
-class GreetingCard extends StatefulWidget {
-  const GreetingCard({super.key});
-
-  @override
-  State<GreetingCard> createState() => _GreetingCardState();
-}
-
-class _GreetingCardState extends State<GreetingCard> {
-  final TextEditingController controller = TextEditingController();
-  String message = 'Belum ada pesan';
-
-  @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          '$studentId - $studentName',
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: controller,
-          decoration: const InputDecoration(
-            labelText: 'Masukkan pesan',
-            border: OutlineInputBorder(),
-          ),
-        ),
-        const SizedBox(height: 12),
-        ElevatedButton(
-          onPressed: () {
-            setState(() {
-              message = controller.text.trim().isEmpty
-                  ? 'Input masih kosong'
-                  : controller.text.trim();
-            });
-          },
-          child: const Text('Tampilkan'),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          'Pesan: $message',
-          style: const TextStyle(fontSize: 16),
-        ),
-      ],
     );
   }
 }
