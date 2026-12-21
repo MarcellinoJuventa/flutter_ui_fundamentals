@@ -21,65 +21,68 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<Map<String, dynamic>> topics = [
-      {'title': 'Git & GitHub', 'subtitle': 'Version control', 'done': true},
-      {'title': 'Dart Fundamentals', 'subtitle': 'Language basics', 'done': true},
-      {'title': 'Flutter UI Fundamentals', 'subtitle': 'Widgets & layout', 'done': false},
-      {'title': '$studentId - $studentName', 'subtitle': 'Pemilik aplikasi', 'done': false},
-    ];
-
-    final int completed = topics.where((item) => item['done'] == true).length;
-
-    return MaterialApp(
+    return const MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        appBar: AppBar(
-          title: const Text('Flutter UI Fundamentals'),
-        ),
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-              child: Text(
-                '$studentId - $studentName',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+      home: DashboardPage(),
+    );
+  }
+}
+
+class DashboardPage extends StatefulWidget {
+  const DashboardPage({super.key});
+
+  @override
+  State<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends State<DashboardPage> {
+  late Future<Map<String, dynamic>> studentFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    studentFuture = loadStudentData();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Learning Dashboard')),
+      body: FutureBuilder<Map<String, dynamic>>(
+        future: studentFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(child: Text('Gagal memuat data: ${snapshot.error}'));
+          }
+
+          final data = snapshot.data!;
+          final student = data['student'] as Map<String, dynamic>;
+          final courses = data['courses'] as List<dynamic>;
+
+          return Column(
+            children: [
+              ListTile(
+                title: Text(student['name'] as String),
+                subtitle: Text(student['nim'] as String),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: Text('$completed dari ${topics.length} topik selesai'),
-            ),
-            Expanded(
-              child: ListView.separated(
-                itemCount: topics.length,
-                separatorBuilder: (context, index) => const SizedBox(height: 2),
-                itemBuilder: (context, index) {
-                  final item = topics[index];
-                  final bool isDone = item['done'] == true;
-                  return Card(
-                    margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    child: ListTile(
-                      leading: Icon(
-                        isDone ? Icons.check_circle : Icons.schedule,
-                        color: isDone ? Colors.green : Colors.orange,
-                      ),
-                      title: Text(item['title'] as String),
-                      subtitle: Text(item['subtitle'] as String),
-                      trailing: Text(
-                        isDone ? 'Selesai' : 'Belum',
-                        style: TextStyle(
-                          color: isDone ? Colors.green : Colors.orange,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  );
-                },
+              Expanded(
+                child: ListView.builder(
+                  itemCount: courses.length,
+                  itemBuilder: (context, index) {
+                    final course = courses[index] as Map<String, dynamic>;
+                    return ListTile(
+                      title: Text(course['title'] as String),
+                      subtitle: Text(course['code'] as String),
+                    );
+                  },
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          );
+        },
       ),
     );
   }
