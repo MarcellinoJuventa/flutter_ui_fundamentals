@@ -7,6 +7,24 @@ void main() {
   runApp(const MyApp());
 }
 
+Widget buildStatCard(String value, String label, IconData icon) {
+  return Expanded(
+    child: Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          children: [
+            Icon(icon, color: Colors.blue),
+            const SizedBox(height: 6),
+            Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text(label),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -40,22 +58,12 @@ class MyApp extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              Container(
-                margin: const EdgeInsets.symmetric(vertical: 4),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.blue.shade50,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.blue.shade200),
-                ),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    Column(children: [Text('8', style: TextStyle(fontWeight: FontWeight.bold)), Text('Widget')]),
-                    Column(children: [Text('4', style: TextStyle(fontWeight: FontWeight.bold)), Text('Layout')]),
-                    Column(children: [Text('1', style: TextStyle(fontWeight: FontWeight.bold)), Text('State')]),
-                  ],
-                ),
+              Row(
+                children: [
+                  buildStatCard('8', 'Widget', Icons.widgets),
+                  buildStatCard('4', 'Layout', Icons.view_quilt),
+                  buildStatCard('1', 'State', Icons.sync),
+                ],
               ),
             ],
           ),
