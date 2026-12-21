@@ -14,7 +14,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'WS5 - Form Input & Validasi',
+      title: 'WS5 - SnackBar, Dialog, & Loading',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
         useMaterial3: true,
@@ -36,6 +36,8 @@ class _FeedbackFormPageState extends State<FeedbackFormPage> {
   final nameController = TextEditingController(text: studentName);
   final nimController = TextEditingController(text: studentId);
   final commentController = TextEditingController();
+
+  bool isLoading = false;
   String? submittedResult;
 
   @override
@@ -46,20 +48,49 @@ class _FeedbackFormPageState extends State<FeedbackFormPage> {
     super.dispose();
   }
 
-  void submitForm() {
-    if (formKey.currentState!.validate()) {
-      setState(() {
-        submittedResult =
-            'Feedback dari ${nimController.text.trim()} - ${nameController.text.trim()}:\n"${commentController.text.trim()}"';
-      });
-    }
+  Future<void> handleSubmit() async {
+    if (!formKey.currentState!.validate()) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Konfirmasi'),
+        content: const Text('Kirim feedback sekarang?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Kirim'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    setState(() => isLoading = true);
+    await Future.delayed(const Duration(milliseconds: 800));
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = false;
+      submittedResult =
+          'Feedback dari ${nimController.text.trim()} - ${nameController.text.trim()}:\n"${commentController.text.trim()}"';
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Data feedback berhasil disimpan')),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tahap 13: Form & Validasi'),
+        title: const Text('Tahap 14: SnackBar, Dialog, & Loading'),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -112,8 +143,14 @@ class _FeedbackFormPageState extends State<FeedbackFormPage> {
               ),
               const SizedBox(height: 16),
               ElevatedButton(
-                onPressed: submitForm,
-                child: const Text('Kirim Feedback'),
+                onPressed: isLoading ? null : handleSubmit,
+                child: isLoading
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('Kirim Feedback'),
               ),
               if (submittedResult != null) ...[
                 const SizedBox(height: 16),
