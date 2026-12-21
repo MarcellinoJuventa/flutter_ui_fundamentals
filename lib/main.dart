@@ -21,17 +21,31 @@ class MyApp extends StatelessWidget {
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Text(
-                '$studentId - $studentName',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+              const CircleAvatar(
+                radius: 46,
+                backgroundImage: AssetImage('assets/images/profile.jpg'),
               ),
               const SizedBox(height: 12),
-              const Text('Belajar Widget Tree'),
-              const SizedBox(height: 12),
-              const Icon(Icons.widgets, size: 48),
+              Text(
+                studentName,
+                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+              ),
+              Text(studentId),
+              const SizedBox(height: 8),
+              const Text(
+                'Tertarik membangun aplikasi mobile lintas platform dengan Flutter.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.phone_android),
+                  SizedBox(width: 8),
+                  Text('Mobile Programming Student'),
+                ],
+              ),
             ],
           ),
         ),
