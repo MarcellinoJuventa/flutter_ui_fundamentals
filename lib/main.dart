@@ -14,50 +14,58 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'WS5 - Responsive Layout',
+      title: 'WS5 - MediaQuery',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
         useMaterial3: true,
       ),
-      home: const ResponsiveProblemPage(),
+      home: const MediaQueryPage(),
     );
   }
 }
 
-class ResponsiveProblemPage extends StatelessWidget {
-  const ResponsiveProblemPage({super.key});
+class MediaQueryPage extends StatelessWidget {
+  const MediaQueryPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    final orientation = MediaQuery.of(context).orientation;
+    final layoutMode = size.width < 600 ? 'Compact' : 'Wide';
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tahap 1: Masalah Layout Tidak Responsif'),
+        title: const Text('Tahap 2: MediaQuery'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Sebelumnya hard-coded width: 500 (berisiko overflow di layar < 500px)
-            // Diubah menjadi width: double.infinity agar mengikuti lebar layar parent
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.blue.shade50,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.blue.shade200),
-              ),
-              child: const Text(
-                '$studentId - $studentName',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  '$studentId - $studentName',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 12),
+                Text('Width: ${size.width.toStringAsFixed(0)}'),
+                Text('Height: ${size.height.toStringAsFixed(0)}'),
+                Text('Orientation: $orientation'),
+                const SizedBox(height: 8),
+                Text(
+                  'Kategori Layar: $layoutMode',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: size.width < 600 ? Colors.orange : Colors.green,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            const Text(
-              'Container menggunakan width: double.infinity sehingga menyesuaikan lebar layar tanpa overflow atau ruang kosong berlebih.',
-            ),
-          ],
+          ),
         ),
       ),
     );
