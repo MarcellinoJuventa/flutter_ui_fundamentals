@@ -14,119 +14,119 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'WS5 - User Interaction',
+      title: 'WS5 - Form Input & Validasi',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
         useMaterial3: true,
       ),
-      home: const InteractionPage(),
+      home: const FeedbackFormPage(),
     );
   }
 }
 
-class InteractionPage extends StatefulWidget {
-  const InteractionPage({super.key});
+class FeedbackFormPage extends StatefulWidget {
+  const FeedbackFormPage({super.key});
 
   @override
-  State<InteractionPage> createState() => _InteractionPageState();
+  State<FeedbackFormPage> createState() => _FeedbackFormPageState();
 }
 
-class _InteractionPageState extends State<InteractionPage> {
-  bool isFavorite = false;
-  String statusText = 'Ketuk kartu atau tekan lama untuk melihat info.';
+class _FeedbackFormPageState extends State<FeedbackFormPage> {
+  final formKey = GlobalKey<FormState>();
+  final nameController = TextEditingController(text: studentName);
+  final nimController = TextEditingController(text: studentId);
+  final commentController = TextEditingController();
+  String? submittedResult;
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    nimController.dispose();
+    commentController.dispose();
+    super.dispose();
+  }
+
+  void submitForm() {
+    if (formKey.currentState!.validate()) {
+      setState(() {
+        submittedResult =
+            'Feedback dari ${nimController.text.trim()} - ${nameController.text.trim()}:\n"${commentController.text.trim()}"';
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tahap 12: Button, InkWell, & Gesture'),
+        title: const Text('Tahap 13: Form & Validasi'),
       ),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Text(
-              '$studentId - $studentName',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            Card(
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () {
-                  setState(() {
-                    isFavorite = !isFavorite;
-                    statusText = isFavorite
-                        ? 'Course ditambahkan ke Favorite (tap).'
-                        : 'Course dihapus dari Favorite (tap).';
-                  });
+        child: Form(
+          key: formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextFormField(
+                controller: nameController,
+                decoration: const InputDecoration(
+                  labelText: 'Nama',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Nama wajib diisi';
+                  }
+                  return null;
                 },
-                onLongPress: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Info: MOB04 - Flutter Responsive Layout (3 SKS)',
-                      ),
-                    ),
-                  );
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: nimController,
+                decoration: const InputDecoration(
+                  labelText: 'NIM',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'NIM wajib diisi';
+                  }
+                  return null;
                 },
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Flutter Responsive Layout',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            SizedBox(height: 4),
-                            Text('MOB04 • Tekan atau tahan kartu ini'),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () {
-                          setState(() {
-                            isFavorite = !isFavorite;
-                            statusText = isFavorite
-                                ? 'Favorite aktif via IconButton.'
-                                : 'Favorite nonaktif via IconButton.';
-                          });
-                        },
-                        icon: Icon(
-                          isFavorite ? Icons.favorite : Icons.favorite_border,
-                          color: isFavorite ? Colors.red : Colors.grey,
-                        ),
-                      ),
-                    ],
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: commentController,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'Komentar (minimal 5 karakter)',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().length < 5) {
+                    return 'Komentar minimal 5 karakter';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: submitForm,
+                child: const Text('Kirim Feedback'),
+              ),
+              if (submittedResult != null) ...[
+                const SizedBox(height: 16),
+                Card(
+                  color: Colors.green.shade50,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(submittedResult!),
                   ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            GestureDetector(
-              onDoubleTap: () {
-                setState(() {
-                  statusText = 'Double tap terdeteksi oleh GestureDetector!';
-                });
-              },
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.blue.shade50,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(statusText),
-              ),
-            ),
-          ],
+              ],
+            ],
+          ),
         ),
       ),
     );
