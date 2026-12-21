@@ -50,6 +50,7 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
   int currentIndex = 0;
   late Future<Map<String, dynamic>> dataFuture;
   final Set<String> favoriteCodes = {};
+  bool isOpeningDetail = false;
 
   @override
   void initState() {
@@ -79,6 +80,9 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
   }
 
   Future<void> openCourseDetail(Map<String, dynamic> course) async {
+    if (isOpeningDetail) return;
+    isOpeningDetail = true;
+
     final code = course['code'] as String;
     final wasFavorite = favoriteCodes.contains(code);
     final result = await Navigator.push<bool>(
@@ -91,6 +95,7 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
       ),
     );
 
+    isOpeningDetail = false;
     if (!mounted || result == null || result == wasFavorite) return;
     toggleFavorite(code, course['title'] as String);
   }
