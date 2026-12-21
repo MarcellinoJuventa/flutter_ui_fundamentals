@@ -2,7 +2,7 @@
   "student": {
     "nim": "2415051060",
     "name": "Marcellino Juventa Kurniantara",
-    "program": "Ilmu Komputer"
+    "program": "Pendidikan Teknik Informatika"
   },
   "courses": [
     {"code": "MOB01", "title": "Git & GitHub", "credits": 2, "status": "done"},
