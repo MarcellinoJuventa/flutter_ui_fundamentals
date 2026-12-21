@@ -24,7 +24,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'WS5 - Passing Data',
+      title: 'WS5 - Returning Data',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
         useMaterial3: true,
@@ -50,11 +50,29 @@ class _CourseListPageState extends State<CourseListPage> {
     coursesFuture = loadCourses();
   }
 
+  Future<void> openDetail(Map<String, dynamic> course) async {
+    final result = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CourseDetailPage(course: course),
+      ),
+    );
+
+    if (!mounted) return;
+    if (result == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${course['title']} ditandai sebagai Favorite!'),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tahap 8: Passing Data ke Detail'),
+        title: const Text('Tahap 9: Returning Data'),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -90,14 +108,7 @@ class _CourseListPageState extends State<CourseListPage> {
                           '${course['code']} • ${course['credits']} SKS',
                         ),
                         trailing: const Icon(Icons.chevron_right),
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => CourseDetailPage(course: course),
-                            ),
-                          );
-                        },
+                        onTap: () => openDetail(course),
                       ),
                     );
                   },
@@ -147,6 +158,14 @@ class CourseDetailPage extends StatelessWidget {
                 Text('Kode: ${course['code']}'),
                 Text('SKS / Credits: ${course['credits']}'),
                 Text('Status: ${course['status']}'),
+                const SizedBox(height: 16),
+                ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(context, true);
+                  },
+                  icon: const Icon(Icons.favorite),
+                  label: const Text('Pilih / Favorite'),
+                ),
               ],
             ),
           ),
