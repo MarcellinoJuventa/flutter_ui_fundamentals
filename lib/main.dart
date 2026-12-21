@@ -243,6 +243,8 @@ class SummaryCard extends StatelessWidget {
               ),
               Text(
                 title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
               ),
             ],
