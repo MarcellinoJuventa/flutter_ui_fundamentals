@@ -16,10 +16,13 @@ const String studentName = 'Marcellino Juventa Kurniantara';
 const String studentId = '2415051060';
 const String apiUrl = 'https://jsonplaceholder.typicode.com/posts?_limit=5';
 
-Future<List<dynamic>> fetchCourses() async {
+Future<List<Course>> fetchCourses() async {
   final response = await http.get(Uri.parse(apiUrl));
   if (response.statusCode == 200) {
-    return jsonDecode(response.body) as List<dynamic>;
+    final list = jsonDecode(response.body) as List<dynamic>;
+    return list
+        .map((e) => Course.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
   throw Exception('HTTP ${response.statusCode}');
 }
