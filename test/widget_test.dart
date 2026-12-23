@@ -1,11 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:flutter_ui_fundamentals/course_provider.dart';
 import 'package:flutter_ui_fundamentals/main.dart';
 
 void main() {
   testWidgets('Course Explorer loads student identity and navigation', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => CourseProvider(),
+        child: const MyApp(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Course Explorer'), findsOneWidget);
