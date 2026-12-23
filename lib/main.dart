@@ -156,7 +156,7 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
           HomePage(
             student: student,
             courses: courses,
-            favoriteCount: favoriteCodes.length,
+            favoriteCodes: favoriteCodes,
             onExploreCourses: () => setState(() => currentIndex = 1),
           ),
           CoursesPage(
@@ -255,13 +255,13 @@ class HomePage extends StatelessWidget {
     super.key,
     required this.student,
     required this.courses,
-    required this.favoriteCount,
+    required this.favoriteCodes,
     required this.onExploreCourses,
   });
 
   final Map<String, dynamic> student;
   final List<Map<String, dynamic>> courses;
-  final int favoriteCount;
+  final Set<String> favoriteCodes;
   final VoidCallback onExploreCourses;
 
   @override
@@ -282,14 +282,10 @@ class HomePage extends StatelessWidget {
             program: student['program'] as String,
           ),
           const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              Chip(label: Text('Total Course: ${courses.length}')),
-              Chip(label: Text('Total SKS: $totalCredits')),
-              Chip(label: Text('Favorite: $favoriteCount')),
-            ],
+          CourseSummaryChips(
+            totalCourses: courses.length,
+            totalCredits: totalCredits,
+            favoriteCount: favoriteCodes.length,
           ),
           const SizedBox(height: 16),
           Card(
@@ -318,6 +314,32 @@ class HomePage extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class CourseSummaryChips extends StatelessWidget {
+  const CourseSummaryChips({
+    super.key,
+    required this.totalCourses,
+    required this.totalCredits,
+    required this.favoriteCount,
+  });
+
+  final int totalCourses;
+  final int totalCredits;
+  final int favoriteCount;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        Chip(label: Text('Total Course: $totalCourses')),
+        Chip(label: Text('Total SKS: $totalCredits')),
+        Chip(label: Text('Favorite: $favoriteCount')),
+      ],
     );
   }
 }
