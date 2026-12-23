@@ -25,3 +25,6 @@ create policy "Lab allow all on courses"
   for all
   using (true)
   with check (true);
+
+grant select, insert, update, delete on table public.courses to anon, authenticated;
+grant usage, select on sequence public.courses_id_seq to anon, authenticated;
