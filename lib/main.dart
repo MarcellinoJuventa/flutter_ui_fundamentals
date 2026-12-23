@@ -49,6 +49,7 @@ class ResponsiveShell extends StatefulWidget {
 class _ResponsiveShellState extends State<ResponsiveShell> {
   int currentIndex = 0;
   late Future<Map<String, dynamic>> dataFuture;
+  // Single source of truth: seluruh screen membaca & mengubah favoriteCodes dari parent ini
   final Set<String> favoriteCodes = {};
   bool isOpeningDetail = false;
 
