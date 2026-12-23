@@ -5,6 +5,7 @@ import 'providers/course_provider.dart';
 import 'repositories/course_repository.dart';
 import 'screens/course_detail_page.dart';
 import 'screens/courses_page.dart';
+import 'screens/favorites_page.dart';
 import 'screens/home_page.dart';
 import 'screens/profile_page.dart';
 import 'services/course_service.dart';
@@ -84,6 +85,7 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
       destinations: const [
         NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
         NavigationDestination(icon: Icon(Icons.school), label: 'Courses'),
+        NavigationDestination(icon: Icon(Icons.favorite), label: 'Favorites'),
         NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
       ],
     );
@@ -99,6 +101,10 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
         NavigationRailDestination(
           icon: Icon(Icons.school),
           label: Text('Courses'),
+        ),
+        NavigationRailDestination(
+          icon: Icon(Icons.favorite),
+          label: Text('Favorites'),
         ),
         NavigationRailDestination(
           icon: Icon(Icons.person),
@@ -157,6 +163,11 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
       ),
       CoursesPage(
         courses: courses,
+        studentId: studentId,
+        studentName: studentName,
+        onTapCourse: openCourseDetail,
+      ),
+      FavoritesPage(
         studentId: studentId,
         studentName: studentName,
         onTapCourse: openCourseDetail,
