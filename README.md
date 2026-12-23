@@ -1,17 +1,22 @@
-# flutter_ui_fundamentals
+# Course Explorer v2 (`flutter_ui_fundamentals`)
 
-A new Flutter project.
+**Mahasiswa:** Marcellino Juventa Kurniantara (`2415051060`)  
+**Program Studi:** Pendidikan Teknik Informatika
 
-## Getting Started
+Aplikasi Flutter hasil praktikum Pertemuan 4–6 yang menerapkan *responsive layout*, *adaptive navigation*, *state management* dengan `Provider` (`ChangeNotifier`), serta arsitektur berlapis (*separation of concerns*).
 
-This project is a starting point for a Flutter application.
+## Arah Dependency
+```text
+Screens / Widgets  --->  Provider  --->  Repository  --->  Service (JSON Asset)
+```
+- UI (`screens/` & `widgets/`) tidak memanggil `rootBundle` atau `jsonDecode` secara langsung.
+- `CourseService` tidak mengandung widget/UI (`material.dart`).
+- `CourseProvider` tidak menyimpan `BuildContext` sebagai state.
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Tanggung Jawab Setiap Folder (`lib/`)
+- **`models/` (`course.dart`)**: Representasi struktur data aplikasi (`Course`) beserta parsing `Course.fromJson()`.
+- **`services/` (`course_service.dart`)**: Mengelola akses teknis sumber data lokal (`rootBundle.loadString` dan `jsonDecode` dari `assets/data/student_data.json`).
+- **`repositories/` (`course_repository.dart`)**: Lapisan abstraksi data antara `CourseProvider` dan `CourseService` agar sumber data mudah diganti (misalnya ke REST API) tanpa mengubah UI/Provider.
+- **`providers/` (`course_provider.dart`)**: Mengelola *shared state* (`courses`, `student`, `favorites`) dan *async state* (`isLoading`, `error`) menggunakan `ChangeNotifier` serta memanggil `notifyListeners()`.
+- **`screens/` (`home_page.dart`, `courses_page.dart`, `favorites_page.dart`, `course_detail_page.dart`, `profile_page.dart`)**: Halaman-halaman utama aplikasi beserta form dan navigasi antar-screen.
+- **`widgets/` (`course_card.dart`, `course_summary_chips.dart`, `student_identity_banner.dart`)**: Komponen UI kecil yang dapat digunakan ulang (*reusable*) di berbagai halaman.
