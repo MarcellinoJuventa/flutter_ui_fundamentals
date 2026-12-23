@@ -17,7 +17,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Course Explorer'), findsOneWidget);
+    expect(find.text('Course Explorer v2'), findsOneWidget);
     expect(find.text('NIM: 2415051060'), findsOneWidget);
     expect(find.text('Marcellino Juventa Kurniantara'), findsOneWidget);
   });

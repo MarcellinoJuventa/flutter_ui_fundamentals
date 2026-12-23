@@ -30,7 +30,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Course Explorer',
+      title: 'Course Explorer v2',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
         useMaterial3: true,
@@ -180,9 +180,16 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
         final isExpanded = constraints.maxWidth >= 840;
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Course Explorer'),
+            title: const Text('Course Explorer v2'),
             backgroundColor: Theme.of(context).colorScheme.primary,
             foregroundColor: Colors.white,
+            actions: [
+              IconButton(
+                tooltip: 'Muat Ulang Data',
+                onPressed: () => context.read<CourseProvider>().loadCourses(),
+                icon: const Icon(Icons.refresh),
+              ),
+            ],
           ),
           body: isExpanded
               ? Row(
