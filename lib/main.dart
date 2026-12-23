@@ -51,12 +51,19 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
   late Future<Map<String, dynamic>> dataFuture;
   // Single source of truth: seluruh screen membaca & mengubah favoriteCodes dari parent ini
   final Set<String> favoriteCodes = {};
+  final ValueNotifier<int> favoriteCountNotifier = ValueNotifier<int>(0);
   bool isOpeningDetail = false;
 
   @override
   void initState() {
     super.initState();
     dataFuture = loadStudentData();
+  }
+
+  @override
+  void dispose() {
+    favoriteCountNotifier.dispose();
+    super.dispose();
   }
 
   void toggleFavorite(String code, String title) {
@@ -66,6 +73,7 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
       } else {
         favoriteCodes.add(code);
       }
+      favoriteCountNotifier.value = favoriteCodes.length;
     });
     final added = favoriteCodes.contains(code);
     ScaffoldMessenger.of(context).showSnackBar(
@@ -157,7 +165,7 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
           HomePage(
             student: student,
             courses: courses,
-            favoriteCodes: favoriteCodes,
+            favoriteCountNotifier: favoriteCountNotifier,
             onExploreCourses: () => setState(() => currentIndex = 1),
           ),
           CoursesPage(
@@ -256,13 +264,13 @@ class HomePage extends StatelessWidget {
     super.key,
     required this.student,
     required this.courses,
-    required this.favoriteCodes,
+    required this.favoriteCountNotifier,
     required this.onExploreCourses,
   });
 
   final Map<String, dynamic> student;
   final List<Map<String, dynamic>> courses;
-  final Set<String> favoriteCodes;
+  final ValueNotifier<int> favoriteCountNotifier;
   final VoidCallback onExploreCourses;
 
   @override
@@ -283,10 +291,26 @@ class HomePage extends StatelessWidget {
             program: student['program'] as String,
           ),
           const SizedBox(height: 12),
-          CourseSummaryChips(
-            totalCourses: courses.length,
-            totalCredits: totalCredits,
-            favoriteCount: favoriteCodes.length,
+          ValueListenableBuilder<int>(
+            valueListenable: favoriteCountNotifier,
+            builder: (context, favCount, child) {
+              return CourseSummaryChips(
+                totalCourses: courses.length,
+                totalCredits: totalCredits,
+                favoriteCount: favCount,
+              );
+            },
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: () {
+                favoriteCountNotifier.value = favoriteCountNotifier.value + 1;
+              },
+              icon: const Icon(Icons.add),
+              label: const Text('Tambah Hitungan Favorite (ValueNotifier)'),
+            ),
           ),
           const SizedBox(height: 16),
           Card(
