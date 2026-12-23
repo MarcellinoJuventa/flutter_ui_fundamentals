@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/course.dart';
 import '../providers/course_provider.dart';
+import 'course_form_page.dart';
 
 class CourseDetailPage extends StatefulWidget {
   const CourseDetailPage({
@@ -82,16 +83,41 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                     ),
                   ),
                 const SizedBox(height: 16),
-                ElevatedButton.icon(
-                  onPressed: () {
-                    context.read<CourseProvider>().toggleFavorite(code);
-                  },
-                  icon: Icon(
-                    isFavorite ? Icons.favorite : Icons.favorite_border,
-                  ),
-                  label: Text(
-                    isFavorite ? 'Hapus dari Favorite' : 'Pilih / Favorite',
-                  ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    ElevatedButton.icon(
+                      onPressed: () {
+                        context.read<CourseProvider>().toggleFavorite(code);
+                      },
+                      icon: Icon(
+                        isFavorite ? Icons.favorite : Icons.favorite_border,
+                      ),
+                      label: Text(
+                        isFavorite ? 'Hapus dari Favorite' : 'Pilih / Favorite',
+                      ),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () async {
+                        final updated = await Navigator.push<bool>(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => CourseFormPage(
+                              studentId: widget.studentId,
+                              studentName: widget.studentName,
+                              initialCourse: course,
+                            ),
+                          ),
+                        );
+                        if (updated == true && context.mounted) {
+                          Navigator.pop(context);
+                        }
+                      },
+                      icon: const Icon(Icons.edit),
+                      label: const Text('Edit'),
+                    ),
+                  ],
                 ),
               ],
             ),

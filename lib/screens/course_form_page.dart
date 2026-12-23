@@ -8,10 +8,12 @@ class CourseFormPage extends StatefulWidget {
     super.key,
     required this.studentId,
     required this.studentName,
+    this.initialCourse,
   });
 
   final String studentId;
   final String studentName;
+  final Course? initialCourse;
 
   @override
   State<CourseFormPage> createState() => _CourseFormPageState();
@@ -19,11 +21,25 @@ class CourseFormPage extends StatefulWidget {
 
 class _CourseFormPageState extends State<CourseFormPage> {
   final formKey = GlobalKey<FormState>();
-  final codeController = TextEditingController();
-  final titleController = TextEditingController();
-  final creditsController = TextEditingController();
-  String status = 'planned';
+  late final TextEditingController codeController;
+  late final TextEditingController titleController;
+  late final TextEditingController creditsController;
+  late String status;
   bool isSaving = false;
+
+  bool get isEditMode => widget.initialCourse != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initialCourse;
+    codeController = TextEditingController(text: initial?.code ?? '');
+    titleController = TextEditingController(text: initial?.title ?? '');
+    creditsController = TextEditingController(
+      text: initial != null ? initial.credits.toString() : '',
+    );
+    status = initial?.status ?? 'planned';
+  }
 
   @override
   void dispose() {
@@ -40,23 +56,41 @@ class _CourseFormPageState extends State<CourseFormPage> {
     setState(() => isSaving = true);
     try {
       final course = Course(
+        id: widget.initialCourse?.id,
         code: codeController.text.trim(),
         title: titleController.text.trim(),
         credits: int.parse(creditsController.text.trim()),
         status: status,
       );
 
-      await context.read<CourseProvider>().addCourse(course);
+      final provider = context.read<CourseProvider>();
+      if (isEditMode) {
+        await provider.editCourse(widget.initialCourse!.id ?? 1, course);
+      } else {
+        await provider.addCourse(course);
+      }
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Course berhasil dibuat')),
+        SnackBar(
+          content: Text(
+            isEditMode
+                ? 'Course berhasil diperbarui'
+                : 'Course berhasil dibuat',
+          ),
+        ),
       );
-      Navigator.pop(context);
+      Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal membuat course: $e')),
+        SnackBar(
+          content: Text(
+            isEditMode
+                ? 'Gagal memperbarui course: $e'
+                : 'Gagal membuat course: $e',
+          ),
+        ),
       );
     } finally {
       if (mounted) {
@@ -68,7 +102,9 @@ class _CourseFormPageState extends State<CourseFormPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Tambah Course')),
+      appBar: AppBar(
+        title: Text(isEditMode ? 'Edit Course' : 'Tambah Course'),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Form(
@@ -83,9 +119,12 @@ class _CourseFormPageState extends State<CourseFormPage> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: codeController,
-                decoration: const InputDecoration(
+                readOnly: isEditMode,
+                decoration: InputDecoration(
                   labelText: 'Kode Course (misal MOB06)',
-                  border: OutlineInputBorder(),
+                  helperText:
+                      isEditMode ? 'Kode tidak dapat diubah saat edit' : null,
+                  border: const OutlineInputBorder(),
                 ),
                 validator: (v) =>
                     (v == null || v.trim().isEmpty) ? 'Kode wajib diisi' : null,
@@ -144,7 +183,7 @@ class _CourseFormPageState extends State<CourseFormPage> {
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text('Simpan Course'),
+                    : Text(isEditMode ? 'Simpan Perubahan' : 'Simpan Course'),
               ),
             ],
           ),

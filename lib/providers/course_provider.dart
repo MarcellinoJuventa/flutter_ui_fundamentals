@@ -42,6 +42,11 @@ class CourseProvider extends ChangeNotifier {
     await loadCourses();
   }
 
+  Future<void> editCourse(int id, Course course) async {
+    await repository.updateCourse(id, course);
+    await loadCourses();
+  }
+
   void toggleFavorite(String code) {
     if (favorites.contains(code)) {
       favorites.remove(code);
