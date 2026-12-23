@@ -9,6 +9,7 @@ import 'screens/favorites_page.dart';
 import 'screens/home_page.dart';
 import 'screens/profile_page.dart';
 import 'services/course_api_service.dart';
+import 'widgets/error_view.dart';
 
 const String studentName = 'Marcellino Juventa Kurniantara';
 const String studentId = '2415051060';
@@ -126,30 +127,32 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
     }
     if (provider.error != null) {
       return Scaffold(
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Gagal memuat data: ${provider.error}',
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 12),
-                ElevatedButton(
-                  onPressed: () => context.read<CourseProvider>().loadCourses(),
-                  child: const Text('Coba Lagi'),
-                ),
-              ],
-            ),
-          ),
+        appBar: AppBar(title: const Text('Course Explorer v2')),
+        body: ErrorView(
+          message: provider.error!,
+          onRetry: () => context.read<CourseProvider>().loadCourses(),
         ),
       );
     }
-    if (provider.student.isEmpty) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+    if (provider.courses.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Course Explorer v2')),
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('$studentId - $studentName'),
+              const SizedBox(height: 8),
+              const Text('Data course belum tersedia'),
+              const SizedBox(height: 12),
+              ElevatedButton.icon(
+                onPressed: () => context.read<CourseProvider>().loadCourses(),
+                icon: const Icon(Icons.refresh),
+                label: const Text('Muat Ulang'),
+              ),
+            ],
+          ),
+        ),
       );
     }
 

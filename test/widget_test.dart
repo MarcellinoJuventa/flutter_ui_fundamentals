@@ -28,6 +28,13 @@ class _FailingCourseApiService extends CourseApiService {
   }
 }
 
+class _EmptyCourseApiService extends CourseApiService {
+  _EmptyCourseApiService() : super('https://example.com');
+
+  @override
+  Future<List<Course>> getCourses() async => const [];
+}
+
 void main() {
   testWidgets('Course Explorer v2 loads student identity and navigation', (
     WidgetTester tester,
@@ -58,6 +65,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Gagal memuat data:'), findsOneWidget);
-    expect(find.text('Coba Lagi'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+  });
+
+  testWidgets('Course Explorer v2 shows empty state when no courses', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) =>
+            CourseProvider(CourseRepository(_EmptyCourseApiService())),
+        child: const MyApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Data course belum tersedia'), findsOneWidget);
   });
 }
