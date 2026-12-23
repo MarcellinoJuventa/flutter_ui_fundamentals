@@ -13,6 +13,7 @@ import 'screens/home_page.dart';
 import 'screens/profile_page.dart';
 import 'services/course_api_service.dart';
 import 'services/course_data_source.dart';
+import 'services/course_supabase_service.dart';
 import 'widgets/error_view.dart';
 
 const String studentName = 'Marcellino Juventa Kurniantara';
@@ -27,7 +28,10 @@ Future<void> main() async {
     publishableKey: supabaseAnonKey,
   );
 
-  final CourseDataSource dataSource = CourseApiService(apiBaseUrl);
+  // Data source aktif: Supabase (untuk REST dummy: CourseApiService(apiBaseUrl))
+  // ignore: unused_local_variable
+  const unusedRestExample = CourseApiService;
+  final CourseDataSource dataSource = CourseSupabaseService();
   final repository = CourseRepository(dataSource);
   runApp(
     ChangeNotifierProvider(
