@@ -56,9 +56,6 @@ class ResponsiveShell extends StatefulWidget {
 class _ResponsiveShellState extends State<ResponsiveShell> {
   int currentIndex = 0;
   late Future<Map<String, dynamic>> dataFuture;
-  // Single source of truth: seluruh screen membaca & mengubah favoriteCodes dari parent ini
-  final Set<String> favoriteCodes = {};
-  final ValueNotifier<int> favoriteCountNotifier = ValueNotifier<int>(0);
   bool isOpeningDetail = false;
 
   @override
@@ -67,53 +64,18 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
     dataFuture = loadStudentData();
   }
 
-  @override
-  void dispose() {
-    favoriteCountNotifier.dispose();
-    super.dispose();
-  }
-
-  void toggleFavorite(String code, String title) {
-    setState(() {
-      if (favoriteCodes.contains(code)) {
-        favoriteCodes.remove(code);
-      } else {
-        favoriteCodes.add(code);
-      }
-      favoriteCountNotifier.value = favoriteCodes.length;
-    });
-    final added = favoriteCodes.contains(code);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          added
-              ? '$title ditambahkan ke Favorite'
-              : '$title dihapus dari Favorite',
-        ),
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
-
   Future<void> openCourseDetail(Map<String, dynamic> course) async {
     if (isOpeningDetail) return;
     isOpeningDetail = true;
 
-    final code = course['code'] as String;
-    final wasFavorite = favoriteCodes.contains(code);
-    final result = await Navigator.push<bool>(
+    await Navigator.push<void>(
       context,
       MaterialPageRoute(
-        builder: (_) => CourseDetailPage(
-          course: course,
-          initialFavorite: wasFavorite,
-        ),
+        builder: (_) => CourseDetailPage(course: course),
       ),
     );
 
     isOpeningDetail = false;
-    if (!mounted || result == null || result == wasFavorite) return;
-    toggleFavorite(code, course['title'] as String);
   }
 
   Widget buildNavigationBar() {
@@ -172,14 +134,11 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
           HomePage(
             student: student,
             courses: courses,
-            favoriteCountNotifier: favoriteCountNotifier,
             onExploreCourses: () => setState(() => currentIndex = 1),
           ),
           CoursesPage(
             courses: courses,
-            favoriteCodes: favoriteCodes,
             onTapCourse: openCourseDetail,
-            onToggleFavorite: toggleFavorite,
           ),
           ProfilePage(student: student),
         ];
@@ -271,13 +230,11 @@ class HomePage extends StatelessWidget {
     super.key,
     required this.student,
     required this.courses,
-    required this.favoriteCountNotifier,
     required this.onExploreCourses,
   });
 
   final Map<String, dynamic> student;
   final List<Map<String, dynamic>> courses;
-  final ValueNotifier<int> favoriteCountNotifier;
   final VoidCallback onExploreCourses;
 
   @override
@@ -286,6 +243,8 @@ class HomePage extends StatelessWidget {
       0,
       (sum, c) => sum + (c['credits'] as int),
     );
+    // context.watch() mendengarkan perubahan CourseProvider dan rebuild saat favoriteCount berubah
+    final favoriteCount = context.watch<CourseProvider>().favoriteCount;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -298,26 +257,10 @@ class HomePage extends StatelessWidget {
             program: student['program'] as String,
           ),
           const SizedBox(height: 12),
-          ValueListenableBuilder<int>(
-            valueListenable: favoriteCountNotifier,
-            builder: (context, favCount, child) {
-              return CourseSummaryChips(
-                totalCourses: courses.length,
-                totalCredits: totalCredits,
-                favoriteCount: favCount,
-              );
-            },
-          ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: OutlinedButton.icon(
-              onPressed: () {
-                favoriteCountNotifier.value = favoriteCountNotifier.value + 1;
-              },
-              icon: const Icon(Icons.add),
-              label: const Text('Tambah Hitungan Favorite (ValueNotifier)'),
-            ),
+          CourseSummaryChips(
+            totalCourses: courses.length,
+            totalCredits: totalCredits,
+            favoriteCount: favoriteCount,
           ),
           const SizedBox(height: 16),
           Card(
@@ -380,15 +323,11 @@ class CoursesPage extends StatefulWidget {
   const CoursesPage({
     super.key,
     required this.courses,
-    required this.favoriteCodes,
     required this.onTapCourse,
-    required this.onToggleFavorite,
   });
 
   final List<Map<String, dynamic>> courses;
-  final Set<String> favoriteCodes;
   final void Function(Map<String, dynamic>) onTapCourse;
-  final void Function(String code, String title) onToggleFavorite;
 
   @override
   State<CoursesPage> createState() => _CoursesPageState();
@@ -437,14 +376,7 @@ class _CoursesPageState extends State<CoursesPage> {
                       final course = filtered[index];
                       return CourseCard(
                         course: course,
-                        isFavorite: widget.favoriteCodes.contains(
-                          course['code'],
-                        ),
                         onTap: () => widget.onTapCourse(course),
-                        onFavoritePressed: () => widget.onToggleFavorite(
-                          course['code'] as String,
-                          course['title'] as String,
-                        ),
                       );
                     },
                   );
@@ -462,12 +394,7 @@ class _CoursesPageState extends State<CoursesPage> {
                     final course = filtered[index];
                     return CourseCard(
                       course: course,
-                      isFavorite: widget.favoriteCodes.contains(course['code']),
                       onTap: () => widget.onTapCourse(course),
-                      onFavoritePressed: () => widget.onToggleFavorite(
-                        course['code'] as String,
-                        course['title'] as String,
-                      ),
                     );
                   },
                 );
@@ -484,18 +411,16 @@ class CourseCard extends StatelessWidget {
   const CourseCard({
     super.key,
     required this.course,
-    required this.isFavorite,
     required this.onTap,
-    required this.onFavoritePressed,
   });
 
   final Map<String, dynamic> course;
-  final bool isFavorite;
   final VoidCallback onTap;
-  final VoidCallback onFavoritePressed;
 
   @override
   Widget build(BuildContext context) {
+    final code = course['code'] as String;
+    final title = course['title'] as String;
     final status = course['status'] as String;
     final (String label, Color color) = switch (status) {
       'done' => ('Selesai', Colors.green),
@@ -517,7 +442,7 @@ class CourseCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      course['title'] as String,
+                      title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -526,7 +451,7 @@ class CourseCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text('${course['code']} • ${course['credits']} SKS'),
+                    Text('$code • ${course['credits']} SKS'),
                     const SizedBox(height: 4),
                     Text(
                       label,
@@ -538,12 +463,30 @@ class CourseCard extends StatelessWidget {
                   ],
                 ),
               ),
-              IconButton(
-                onPressed: onFavoritePressed,
-                icon: Icon(
-                  isFavorite ? Icons.favorite : Icons.favorite_border,
-                  color: isFavorite ? Colors.red : Colors.grey,
-                ),
+              // Consumer membatasi rebuild hanya pada IconButton favorite saja
+              Consumer<CourseProvider>(
+                builder: (context, provider, _) {
+                  final isFav = provider.isFavorite(code);
+                  return IconButton(
+                    onPressed: () {
+                      context.read<CourseProvider>().toggleFavorite(code);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            !isFav
+                                ? '$title ditambahkan ke Favorite'
+                                : '$title dihapus dari Favorite',
+                          ),
+                          duration: const Duration(seconds: 2),
+                        ),
+                      );
+                    },
+                    icon: Icon(
+                      isFav ? Icons.favorite : Icons.favorite_border,
+                      color: isFav ? Colors.red : Colors.grey,
+                    ),
+                  );
+                },
               ),
             ],
           ),
@@ -557,30 +500,24 @@ class CourseDetailPage extends StatefulWidget {
   const CourseDetailPage({
     super.key,
     required this.course,
-    required this.initialFavorite,
   });
 
   final Map<String, dynamic> course;
-  final bool initialFavorite;
 
   @override
   State<CourseDetailPage> createState() => _CourseDetailPageState();
 }
 
 class _CourseDetailPageState extends State<CourseDetailPage> {
-  late bool isFavorite;
   // Local state: hanya dibutuhkan oleh CourseDetailPage untuk show/hide detail tambahan
   bool showExtraInfo = false;
 
   @override
-  void initState() {
-    super.initState();
-    isFavorite = widget.initialFavorite;
-  }
-
-  @override
   Widget build(BuildContext context) {
     final course = widget.course;
+    final code = course['code'] as String;
+    final isFavorite = context.watch<CourseProvider>().isFavorite(code);
+
     return Scaffold(
       appBar: AppBar(title: Text(course['title'] as String)),
       body: Padding(
@@ -605,7 +542,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text('Kode: ${course['code']}'),
+                Text('Kode: $code'),
                 Text('SKS: ${course['credits']}'),
                 Text('Status: ${course['status']}'),
                 const SizedBox(height: 8),
@@ -637,8 +574,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                 const SizedBox(height: 16),
                 ElevatedButton.icon(
                   onPressed: () {
-                    setState(() => isFavorite = !isFavorite);
-                    Navigator.pop(context, isFavorite);
+                    context.read<CourseProvider>().toggleFavorite(code);
                   },
                   icon: Icon(
                     isFavorite ? Icons.favorite : Icons.favorite_border,
