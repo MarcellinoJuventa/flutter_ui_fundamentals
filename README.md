@@ -20,3 +20,11 @@ Screens / Widgets  --->  Provider  --->  Repository  --->  Service (JSON Asset)
 - **`providers/` (`course_provider.dart`)**: Mengelola *shared state* (`courses`, `student`, `favorites`) dan *async state* (`isLoading`, `error`) menggunakan `ChangeNotifier` serta memanggil `notifyListeners()`.
 - **`screens/` (`home_page.dart`, `courses_page.dart`, `favorites_page.dart`, `course_detail_page.dart`, `profile_page.dart`)**: Halaman-halaman utama aplikasi beserta form dan navigasi antar-screen.
 - **`widgets/` (`course_card.dart`, `course_summary_chips.dart`, `student_identity_banner.dart`)**: Komponen UI kecil yang dapat digunakan ulang (*reusable*) di berbagai halaman.
+
+## Dokumentasi REST Endpoint (Pertemuan 7 - Tahap 1)
+- **Endpoint yang digunakan:** `https://jsonplaceholder.typicode.com/posts`
+- **HTTP Method:** `GET`
+- **Status Code:** `200 OK`
+- **Resource:** `posts` (digunakan sebagai simulasi data course)
+- **Field JSON yang ditemukan:** `userId` (`int`), `id` (`int`), `title` (`String`), `body` (`String`).
+  *(Catatan: pada JSONPlaceholder, operasi POST/PUT/DELETE hanya disimulasikan dan tidak tersimpan permanen di server.)*
