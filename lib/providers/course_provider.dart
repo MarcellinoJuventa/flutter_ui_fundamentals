@@ -8,7 +8,11 @@ class CourseProvider extends ChangeNotifier {
   CourseProvider(this.repository);
 
   List<Course> courses = [];
-  Map<String, dynamic> student = {};
+  final Map<String, dynamic> student = const {
+    'nim': '2415051060',
+    'name': 'Marcellino Juventa Kurniantara',
+    'program': 'Pendidikan Teknik Informatika',
+  };
   bool isLoading = false;
   String? error;
 
@@ -24,7 +28,6 @@ class CourseProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      student = await repository.getStudent();
       courses = await repository.getCourses();
     } catch (e) {
       error = e.toString();

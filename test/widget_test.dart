@@ -4,17 +4,27 @@ import 'package:flutter_ui_fundamentals/main.dart';
 import 'package:flutter_ui_fundamentals/models/course.dart';
 import 'package:flutter_ui_fundamentals/providers/course_provider.dart';
 import 'package:flutter_ui_fundamentals/repositories/course_repository.dart';
-import 'package:flutter_ui_fundamentals/services/course_service.dart';
+import 'package:flutter_ui_fundamentals/services/course_api_service.dart';
 
-class _FailingCourseService extends CourseService {
+class _FakeCourseApiService extends CourseApiService {
+  _FakeCourseApiService() : super('https://example.com');
+
   @override
-  Future<List<Course>> loadCourses() async {
-    throw Exception('Simulasi error CourseService');
+  Future<List<Course>> getCourses() async {
+    return const [
+      Course(id: 1, code: 'MOB01', title: 'Git & GitHub', credits: 2, status: 'done'),
+      Course(id: 2, code: 'MOB02', title: 'Dart Fundamentals', credits: 2, status: 'done'),
+      Course(id: 3, code: 'MOB03', title: 'Flutter UI', credits: 3, status: 'active'),
+    ];
   }
+}
+
+class _FailingCourseApiService extends CourseApiService {
+  _FailingCourseApiService() : super('https://example.com');
 
   @override
-  Future<Map<String, dynamic>> loadStudent() async {
-    throw Exception('Simulasi error CourseService');
+  Future<List<Course>> getCourses() async {
+    throw Exception('Simulasi error CourseApiService');
   }
 }
 
@@ -24,7 +34,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       ChangeNotifierProvider(
-        create: (_) => CourseProvider(CourseRepository(CourseService())),
+        create: (_) => CourseProvider(CourseRepository(_FakeCourseApiService())),
         child: const MyApp(),
       ),
     );
@@ -41,7 +51,7 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider(
         create: (_) =>
-            CourseProvider(CourseRepository(_FailingCourseService())),
+            CourseProvider(CourseRepository(_FailingCourseApiService())),
         child: const MyApp(),
       ),
     );
