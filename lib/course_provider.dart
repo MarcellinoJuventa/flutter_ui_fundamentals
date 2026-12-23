@@ -1,6 +1,11 @@
 import 'package:flutter/foundation.dart';
+import 'repositories/course_repository.dart';
 
 class CourseProvider extends ChangeNotifier {
+  final CourseRepository repository;
+
+  CourseProvider(this.repository);
+
   final Set<String> favorites = {};
 
   int get favoriteCount => favorites.length;
