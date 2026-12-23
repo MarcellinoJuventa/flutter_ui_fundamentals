@@ -10,6 +10,7 @@ import 'screens/favorites_page.dart';
 import 'screens/home_page.dart';
 import 'screens/profile_page.dart';
 import 'services/course_api_service.dart';
+import 'services/course_data_source.dart';
 import 'widgets/error_view.dart';
 
 const String studentName = 'Marcellino Juventa Kurniantara';
@@ -17,7 +18,8 @@ const String studentId = '2415051060';
 const String apiBaseUrl = 'https://jsonplaceholder.typicode.com';
 
 void main() {
-  final repository = CourseRepository(CourseApiService(apiBaseUrl));
+  final CourseDataSource dataSource = CourseApiService(apiBaseUrl);
+  final repository = CourseRepository(dataSource);
   runApp(
     ChangeNotifierProvider(
       create: (_) => CourseProvider(repository),
