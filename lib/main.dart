@@ -110,7 +110,7 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
   Widget build(BuildContext context) {
     final provider = context.watch<CourseProvider>();
 
-    if (provider.isLoading || provider.student.isEmpty) {
+    if (provider.isLoading) {
       return const Scaffold(
         body: Center(child: CircularProgressIndicator()),
       );
@@ -136,6 +136,11 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
             ),
           ),
         ),
+      );
+    }
+    if (provider.student.isEmpty) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
       );
     }
 
