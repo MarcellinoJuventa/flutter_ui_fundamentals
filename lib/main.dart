@@ -50,20 +50,15 @@ class ResponsiveShell extends StatefulWidget {
 
 class _ResponsiveShellState extends State<ResponsiveShell> {
   int currentIndex = 0;
-  final CourseService _courseService = CourseService();
-  late Future<(Map<String, dynamic>, List<Course>)> dataFuture;
   bool isOpeningDetail = false;
 
   @override
   void initState() {
     super.initState();
-    dataFuture = _loadDashboardData();
-  }
-
-  Future<(Map<String, dynamic>, List<Course>)> _loadDashboardData() async {
-    final student = await _courseService.loadStudent();
-    final courses = await _courseService.loadCourses();
-    return (student, courses);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<CourseProvider>().loadCourses();
+    });
   }
 
   Future<void> openCourseDetail(Course course) async {
@@ -113,56 +108,72 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<(Map<String, dynamic>, List<Course>)>(
-      future: dataFuture,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        }
-        if (snapshot.hasError) {
-          return Scaffold(
-            body: Center(child: Text('Gagal memuat data: ${snapshot.error}')),
-          );
-        }
+    final provider = context.watch<CourseProvider>();
 
-        final (student, courses) = snapshot.data!;
-
-        final pages = [
-          HomePage(
-            student: student,
-            courses: courses,
-            onExploreCourses: () => setState(() => currentIndex = 1),
+    if (provider.isLoading || provider.student.isEmpty) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (provider.error != null) {
+      return Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Gagal memuat data: ${provider.error}',
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                ElevatedButton(
+                  onPressed: () => context.read<CourseProvider>().loadCourses(),
+                  child: const Text('Coba Lagi'),
+                ),
+              ],
+            ),
           ),
-          CoursesPage(
-            courses: courses,
-            onTapCourse: openCourseDetail,
-          ),
-          ProfilePage(student: student),
-        ];
+        ),
+      );
+    }
 
-        return LayoutBuilder(
-          builder: (context, constraints) {
-            final isExpanded = constraints.maxWidth >= 840;
-            return Scaffold(
-              appBar: AppBar(
-                title: const Text('Course Explorer'),
-                backgroundColor: Theme.of(context).colorScheme.primary,
-                foregroundColor: Colors.white,
-              ),
-              body: isExpanded
-                  ? Row(
-                      children: [
-                        buildNavigationRail(),
-                        const VerticalDivider(width: 1),
-                        Expanded(child: pages[currentIndex]),
-                      ],
-                    )
-                  : pages[currentIndex],
-              bottomNavigationBar: isExpanded ? null : buildNavigationBar(),
-            );
-          },
+    final student = provider.student;
+    final courses = provider.courses;
+
+    final pages = [
+      HomePage(
+        student: student,
+        courses: courses,
+        onExploreCourses: () => setState(() => currentIndex = 1),
+      ),
+      CoursesPage(
+        courses: courses,
+        onTapCourse: openCourseDetail,
+      ),
+      ProfilePage(student: student),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isExpanded = constraints.maxWidth >= 840;
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Course Explorer'),
+            backgroundColor: Theme.of(context).colorScheme.primary,
+            foregroundColor: Colors.white,
+          ),
+          body: isExpanded
+              ? Row(
+                  children: [
+                    buildNavigationRail(),
+                    const VerticalDivider(width: 1),
+                    Expanded(child: pages[currentIndex]),
+                  ],
+                )
+              : pages[currentIndex],
+          bottomNavigationBar: isExpanded ? null : buildNavigationBar(),
         );
       },
     );
