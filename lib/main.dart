@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:provider/provider.dart';
 import 'course_provider.dart';
+import 'models/course.dart';
 
 const String studentName = 'Marcellino Juventa Kurniantara';
 const String studentId = '2415051060';
@@ -64,7 +65,7 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
     dataFuture = loadStudentData();
   }
 
-  Future<void> openCourseDetail(Map<String, dynamic> course) async {
+  Future<void> openCourseDetail(Course course) async {
     if (isOpeningDetail) return;
     isOpeningDetail = true;
 
@@ -128,7 +129,8 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
         final data = snapshot.data!;
         final student = data['student'] as Map<String, dynamic>;
         final courses = (data['courses'] as List<dynamic>)
-            .cast<Map<String, dynamic>>();
+            .map((e) => Course.fromJson(e as Map<String, dynamic>))
+            .toList();
 
         final pages = [
           HomePage(
@@ -234,14 +236,14 @@ class HomePage extends StatelessWidget {
   });
 
   final Map<String, dynamic> student;
-  final List<Map<String, dynamic>> courses;
+  final List<Course> courses;
   final VoidCallback onExploreCourses;
 
   @override
   Widget build(BuildContext context) {
     final totalCredits = courses.fold<int>(
       0,
-      (sum, c) => sum + (c['credits'] as int),
+      (sum, c) => sum + c.credits,
     );
     // context.watch() mendengarkan perubahan CourseProvider dan rebuild saat favoriteCount berubah
     final favoriteCount = context.watch<CourseProvider>().favoriteCount;
@@ -326,8 +328,8 @@ class CoursesPage extends StatefulWidget {
     required this.onTapCourse,
   });
 
-  final List<Map<String, dynamic>> courses;
-  final void Function(Map<String, dynamic>) onTapCourse;
+  final List<Course> courses;
+  final void Function(Course) onTapCourse;
 
   @override
   State<CoursesPage> createState() => _CoursesPageState();
@@ -339,8 +341,8 @@ class _CoursesPageState extends State<CoursesPage> {
   @override
   Widget build(BuildContext context) {
     final filtered = widget.courses.where((c) {
-      final title = (c['title'] as String).toLowerCase();
-      final code = (c['code'] as String).toLowerCase();
+      final title = c.title.toLowerCase();
+      final code = c.code.toLowerCase();
       final q = query.toLowerCase();
       return title.contains(q) || code.contains(q);
     }).toList();
@@ -414,14 +416,14 @@ class CourseCard extends StatelessWidget {
     required this.onTap,
   });
 
-  final Map<String, dynamic> course;
+  final Course course;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final code = course['code'] as String;
-    final title = course['title'] as String;
-    final status = course['status'] as String;
+    final code = course.code;
+    final title = course.title;
+    final status = course.status;
     final (String label, Color color) = switch (status) {
       'done' => ('Selesai', Colors.green),
       'active' => ('Active', Colors.orange),
@@ -451,7 +453,7 @@ class CourseCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text('$code • ${course['credits']} SKS'),
+                    Text('$code • ${course.credits} SKS'),
                     const SizedBox(height: 4),
                     Text(
                       label,
@@ -502,7 +504,7 @@ class CourseDetailPage extends StatefulWidget {
     required this.course,
   });
 
-  final Map<String, dynamic> course;
+  final Course course;
 
   @override
   State<CourseDetailPage> createState() => _CourseDetailPageState();
@@ -515,11 +517,11 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
   @override
   Widget build(BuildContext context) {
     final course = widget.course;
-    final code = course['code'] as String;
+    final code = course.code;
     final isFavorite = context.watch<CourseProvider>().isFavorite(code);
 
     return Scaffold(
-      appBar: AppBar(title: Text(course['title'] as String)),
+      appBar: AppBar(title: Text(course.title)),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Card(
@@ -535,7 +537,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                 ),
                 const Divider(height: 24),
                 Text(
-                  course['title'] as String,
+                  course.title,
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -543,8 +545,8 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                 ),
                 const SizedBox(height: 8),
                 Text('Kode: $code'),
-                Text('SKS: ${course['credits']}'),
-                Text('Status: ${course['status']}'),
+                Text('SKS: ${course.credits}'),
+                Text('Status: ${course.status}'),
                 const SizedBox(height: 8),
                 TextButton.icon(
                   onPressed: () {
