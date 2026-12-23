@@ -30,11 +30,25 @@ class CourseProvider extends ChangeNotifier {
     try {
       courses = await repository.getCourses();
     } catch (e) {
-      error = e.toString();
+      error = _formatError(e);
     } finally {
       isLoading = false;
       notifyListeners();
     }
+  }
+
+  String _formatError(Object e) {
+    final msg = e.toString();
+    if (msg.contains('SocketException') || msg.contains('Failed host lookup')) {
+      return 'Tidak ada koneksi internet. Periksa jaringan Anda lalu coba lagi.';
+    }
+    if (msg.contains('42501') || msg.contains('permission denied')) {
+      return 'Akses ditolak oleh kebijakan database/RLS (42501).';
+    }
+    if (msg.contains('FormatException') || msg.contains('type \'Null\'')) {
+      return 'Format data dari server tidak sesuai dengan model Course.';
+    }
+    return msg;
   }
 
   Future<void> addCourse(Course course) async {
