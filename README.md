@@ -28,3 +28,8 @@ Screens / Widgets  --->  Provider  --->  Repository  --->  Service (JSON Asset)
 - **Resource:** `posts` (digunakan sebagai simulasi data course)
 - **Field JSON yang ditemukan:** `userId` (`int`), `id` (`int`), `title` (`String`), `body` (`String`).
   *(Catatan: pada JSONPlaceholder, operasi POST/PUT/DELETE hanya disimulasikan dan tidak tersimpan permanen di server.)*
+
+## Schema Database Supabase (Pertemuan 7 - Tahap 11)
+- **Tabel:** `public.courses` (file SQL: `supabase/schema_courses.sql`)
+- **Kolom:** `id` (`bigint identity` PK), `code` (`text`), `title` (`text`), `credits` (`integer`), `status` (`text` dengan `CHECK (status IN ('planned', 'active', 'done'))`), `created_at` (`timestamptz`).
+- **RLS Policy:** Diaktifkan untuk kebutuhan praktikum dengan policy permisif (`using (true) with check (true)`); hanya untuk laboratorium/praktikum, bukan pola produksi.
