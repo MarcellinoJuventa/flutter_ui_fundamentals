@@ -515,6 +515,8 @@ class CourseDetailPage extends StatefulWidget {
 
 class _CourseDetailPageState extends State<CourseDetailPage> {
   late bool isFavorite;
+  // Local state: hanya dibutuhkan oleh CourseDetailPage untuk show/hide detail tambahan
+  bool showExtraInfo = false;
 
   @override
   void initState() {
@@ -552,6 +554,32 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                 Text('Kode: ${course['code']}'),
                 Text('SKS: ${course['credits']}'),
                 Text('Status: ${course['status']}'),
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  onPressed: () {
+                    setState(() => showExtraInfo = !showExtraInfo);
+                  },
+                  icon: Icon(
+                    showExtraInfo ? Icons.expand_less : Icons.expand_more,
+                  ),
+                  label: Text(
+                    showExtraInfo
+                        ? 'Sembunyikan Detail Tambahan'
+                        : 'Tampilkan Detail Tambahan',
+                  ),
+                ),
+                if (showExtraInfo)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.blue.shade50,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Text(
+                      'Local state (setState): detail tambahan ini hanya milik CourseDetailPage.',
+                    ),
+                  ),
                 const SizedBox(height: 16),
                 ElevatedButton.icon(
                   onPressed: () {
