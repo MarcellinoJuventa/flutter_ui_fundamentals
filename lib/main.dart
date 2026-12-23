@@ -1,19 +1,11 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:provider/provider.dart';
 import 'course_provider.dart';
 import 'models/course.dart';
+import 'services/course_service.dart';
 
 const String studentName = 'Marcellino Juventa Kurniantara';
 const String studentId = '2415051060';
-
-Future<Map<String, dynamic>> loadStudentData() async {
-  final jsonString = await rootBundle.loadString(
-    'assets/data/student_data.json',
-  );
-  return jsonDecode(jsonString) as Map<String, dynamic>;
-}
 
 int columnsFor(double width) {
   if (width < 600) return 1;
@@ -56,13 +48,20 @@ class ResponsiveShell extends StatefulWidget {
 
 class _ResponsiveShellState extends State<ResponsiveShell> {
   int currentIndex = 0;
-  late Future<Map<String, dynamic>> dataFuture;
+  final CourseService _courseService = CourseService();
+  late Future<(Map<String, dynamic>, List<Course>)> dataFuture;
   bool isOpeningDetail = false;
 
   @override
   void initState() {
     super.initState();
-    dataFuture = loadStudentData();
+    dataFuture = _loadDashboardData();
+  }
+
+  Future<(Map<String, dynamic>, List<Course>)> _loadDashboardData() async {
+    final student = await _courseService.loadStudent();
+    final courses = await _courseService.loadCourses();
+    return (student, courses);
   }
 
   Future<void> openCourseDetail(Course course) async {
@@ -112,7 +111,7 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<Map<String, dynamic>>(
+    return FutureBuilder<(Map<String, dynamic>, List<Course>)>(
       future: dataFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
@@ -126,11 +125,7 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
           );
         }
 
-        final data = snapshot.data!;
-        final student = data['student'] as Map<String, dynamic>;
-        final courses = (data['courses'] as List<dynamic>)
-            .map((e) => Course.fromJson(e as Map<String, dynamic>))
-            .toList();
+        final (student, courses) = snapshot.data!;
 
         final pages = [
           HomePage(
