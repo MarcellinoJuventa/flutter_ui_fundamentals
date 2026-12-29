@@ -28,14 +28,8 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _setupNotificationPermissionAndToken() async {
     try {
-      final status = await NotificationService.instance.requestPermission();
-      final token = await NotificationService.instance.getToken();
-      if (token != null) {
-        await NotificationService.instance.saveTokenToSupabase(token);
-        NotificationService.instance.listenTokenRefresh(
-          NotificationService.instance.saveTokenToSupabase,
-        );
-      }
+      final status = await NotificationService.instance.init();
+      await NotificationService.instance.setupInteractedMessage();
       if (mounted) {
         setState(() => _permissionStatus = status.name);
       }

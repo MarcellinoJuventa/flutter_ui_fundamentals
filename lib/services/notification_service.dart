@@ -1,6 +1,20 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../app_keys.dart';
+import '../firebase_options.dart';
+import '../pages/kos_detail_page.dart';
+
+@pragma('vm:entry-point')
+Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  debugPrint('[BACKGROUND] ${message.notification?.title}');
+  debugPrint('[BACKGROUND] ${message.notification?.body}');
+}
 
 class NotificationService {
   NotificationService._();
@@ -22,6 +36,7 @@ class NotificationService {
 
   Future<String?> getToken() async {
     try {
+      // ignore: deprecated_member_use
       final token = await _messaging.getToken();
       debugPrint('FCM Token: $token');
       return token;
@@ -32,6 +47,7 @@ class NotificationService {
   }
 
   void listenTokenRefresh(void Function(String token) onRefresh) {
+    // ignore: deprecated_member_use
     _messaging.onTokenRefresh.listen((newToken) {
       debugPrint('FCM Token diperbarui');
       onRefresh(newToken);
@@ -48,5 +64,64 @@ class NotificationService {
       'platform': defaultTargetPlatform.name,
       'updated_at': DateTime.now().toUtc().toIso8601String(),
     });
+  }
+
+  Future<AuthorizationStatus> init() async {
+    final status = await requestPermission();
+
+    final token = await getToken();
+    if (token != null) {
+      try {
+        await saveTokenToSupabase(token);
+      } catch (e) {
+        debugPrint('Skip saveTokenToSupabase: $e');
+      }
+      listenTokenRefresh((newToken) async {
+        try {
+          await saveTokenToSupabase(newToken);
+        } catch (e) {
+          debugPrint('Skip refresh saveTokenToSupabase: $e');
+        }
+      });
+    }
+
+    await _messaging.setForegroundNotificationPresentationOptions(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
+
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      debugPrint('[FOREGROUND] Notification received');
+      debugPrint('title: ${message.notification?.title}');
+      debugPrint('body : ${message.notification?.body}');
+      debugPrint('data : ${message.data}');
+
+      final title = message.notification?.title ?? 'Notifikasi';
+      final body = message.notification?.body ?? '';
+      messengerKey.currentState?.showSnackBar(
+        SnackBar(content: Text('$title\n$body')),
+      );
+    });
+
+    return status;
+  }
+
+  Future<void> setupInteractedMessage() async {
+    final initial = await _messaging.getInitialMessage();
+    if (initial != null) _handleTap(initial);
+
+    FirebaseMessaging.onMessageOpenedApp.listen(_handleTap);
+  }
+
+  void _handleTap(RemoteMessage message) {
+    final kosId = message.data['kos_id'];
+    if (kosId == null) return;
+
+    navigatorKey.currentState?.push(
+      MaterialPageRoute(
+        builder: (_) => KosDetailPage(kosId: kosId.toString()),
+      ),
+    );
   }
 }
