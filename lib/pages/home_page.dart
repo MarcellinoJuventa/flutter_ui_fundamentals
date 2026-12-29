@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../services/kos_service.dart';
+import '../services/notification_service.dart';
 import '../services/profile_service.dart';
 import '../widgets/role_guard.dart';
 import 'login_page.dart';
@@ -15,12 +16,34 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   late final Future<UserProfile?> _profileFuture;
   late Future<List<Map<String, dynamic>>> _kosFuture;
+  String _permissionStatus = 'Memeriksa...';
 
   @override
   void initState() {
     super.initState();
     _profileFuture = ProfileService().getMyProfile();
     _kosFuture = KosService().fetchAll();
+    _setupNotificationPermissionAndToken();
+  }
+
+  Future<void> _setupNotificationPermissionAndToken() async {
+    try {
+      final status = await NotificationService.instance.requestPermission();
+      final token = await NotificationService.instance.getToken();
+      if (token != null) {
+        await NotificationService.instance.saveTokenToSupabase(token);
+        NotificationService.instance.listenTokenRefresh(
+          NotificationService.instance.saveTokenToSupabase,
+        );
+      }
+      if (mounted) {
+        setState(() => _permissionStatus = status.name);
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _permissionStatus = 'tidak didukung');
+      }
+    }
   }
 
   void _refreshKos() {
@@ -194,6 +217,11 @@ class _HomePageState extends State<HomePage> {
                 leading: const Icon(Icons.person),
                 title: Text(p.name.isEmpty ? p.email : p.name),
                 subtitle: Text('${p.email} • ${p.role}'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.notifications_active),
+                title: const Text('Notification Permission'),
+                subtitle: Text('Status: $_permissionStatus'),
               ),
               const Divider(),
               const Padding(
