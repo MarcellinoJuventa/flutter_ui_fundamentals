@@ -5,7 +5,7 @@ void main() {
   testWidgets('KosFinder renders LoginPage with student identity', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const KosFinderApp());
+    await tester.pumpWidget(const KosFinderApp(initialLoggedIn: false));
     await tester.pumpAndSettle();
 
     expect(find.text('Login KosFinder'), findsOneWidget);
